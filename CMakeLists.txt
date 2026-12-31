@@ -26,3 +26,6 @@ foreach(t VstProduce_VST3 VstProduce_Standalone)
   add_custom_command(TARGET ${t} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
     "${ORT_DIR}/lib/onnxruntime.dll" "$<TARGET_FILE_DIR:${t}>")
 endforeach()
+
+juce_generate_juce_header(VstProduce)
+target_compile_definitions(VstProduce PUBLIC DONT_SET_USING_JUCE_NAMESPACE=1)
