@@ -1,0 +1,21 @@
+name: Compilar VST3
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar ONNX Runtime
+        run: |
+          Invoke-WebRequest https://github.com/microsoft/onnxruntime/releases/download/v1.20.1/onnxruntime-win-x64-1.20.1.zip -OutFile ort.zip
+          Expand-Archive ort.zip -DestinationPath .
+      - name: Configurar
+        run: |
+          $ort = "$PWD/onnxruntime-win-x64-1.20.1" -replace '\\','/'
+          cmake -B build -A x64 -DORT_DIR="$ort"
+      - name: Compilar
+        run: cmake --build build --config Release --target VstProduce_VST3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VST-PRODUCE-VST3
+          path: build/VstProduce_artefacts/Release/VST3
